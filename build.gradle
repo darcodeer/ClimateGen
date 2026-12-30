@@ -1,0 +1,72 @@
+plugins {
+    id 'java'
+    id 'io.papermc.paperweight.userdev' version '2.0.0-beta.21'
+    id 'xyz.jpenilla.run-paper' version '3.0.2'
+}
+
+group = 'me.darcode'
+version = '0.1.2'
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+}
+
+dependencies {
+    paperweight.paperDevBundle('1.21.11-R0.1-SNAPSHOT')
+}
+
+paperweight.reobfArtifactConfiguration =
+        io.papermc.paperweight.userdev.ReobfArtifactConfiguration.getMOJANG_PRODUCTION()
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('runServer') {
+    minecraftVersion('1.21.11')
+}
+
+def pluginVersion = version.toString()
+
+processResources {
+    filteringCharset = 'UTF-8'
+    inputs.property('version', pluginVersion)
+
+    filesMatching('plugin.yml') {
+        expand(version: pluginVersion)
+    }
+}
+
+sourceSets.test.compileClasspath += configurations.compileClasspath
+
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+}
+
+tasks.register('batchRegression', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath + configurations.compileClasspath
+    mainClass = 'me.darcode.climategen.world.GLWorldBatchRegression'
+}
+
+tasks.register('biomeColorsRegression', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath + configurations.compileClasspath
+    mainClass = 'me.darcode.climategen.debug.GLBiomeColorsRegression'
+    systemProperty 'java.awt.headless', 'true'
+}
+
+tasks.named('check') {
+    dependsOn 'batchRegression', 'biomeColorsRegression'
+}

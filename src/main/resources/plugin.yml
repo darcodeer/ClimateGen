@@ -1,0 +1,10 @@
+name: ClimateGen
+version: '${version}'
+main: me.darcode.climategen.ClimateGenPlugin
+api-version: '1.21.11'
+author: DarCode
+description: Генератор островного мира с управляемым климатом
+
+permissions:
+  climategen.admin:
+    default: op
